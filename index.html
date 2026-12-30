@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>AMK — Aao Madad Karein (2026 Official App)</title>
+  <meta name="description" content="Official 2026 community fund ledger, monthly collections, donation records, and member directory for Aao Madad Karein (AMK)." />
+  <meta name="theme-color" content="#0b4f6c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AMK Fund" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --navy: #08203e;
+      --teal-dark: #005b63;
+      --teal: #007a82;
+      --teal-light: #e6f5f6;
+      --orange: #f57c00;
+      --orange-bg: #fff3e0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(8, 32, 62, 0.07);
+      --radius: 16px;
+      --nav-h: 68px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body {
+      padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #08203e 0%, #0b4f6c 55%, #007a82 100%);
+      color: #fff;
+      padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      box-shadow: 0 4px 18px rgba(8, 32, 62, 0.22);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+      background: #08203e;
+    }
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text p {
+      font-size: 0.74rem;
+      color: rgba(255,255,255,0.82);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-icon {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-icon:hover { background: rgba(255,255,255,0.24); }
+    .btn-install {
+      background: #f57c00;
+      border-color: #ff9800;
+      display: none;
+    }
+    .btn-install.show { display: inline-flex; }
+
+    /* Desktop Top Tabs (hidden on mobile, bottom nav used instead) */
+    .desktop-nav {
+      display: none;
+      max-width: 1040px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      gap: 8px;
+    }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      body { padding-bottom: 40px; }
+    }
+    .dnav-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .dnav-btn.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+      box-shadow: 0 4px 12px rgba(0, 122, 130, 0.28);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Install Hint Banner */
+    .install-banner {
+      background: linear-gradient(135deg, #0b4f6c, #007a82);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .install-banner.show { display: flex; }
+    .install-banner p { font-size: 0.82rem; line-height: 1.35; }
+    .install-banner button {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Balance Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #08203e 0%, #0b4f6c 60%, #007a82 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(8, 32, 62, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      top: -60px;
+      right: -45px;
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero-label { font-size: 0.82rem; color: rgba(255,255,255,0.82); }
+    .hero-value { font-size: 2.1rem; font-weight: 900; letter-spacing: -0.5px; margin: 4px 0 12px; }
+    .hero-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .hero-mini-label { font-size: 0.72rem; color: rgba(255,255,255,0.75); }
+    .hero-mini-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .kpi-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 5px;
+      color: var(--navy);
+    }
+    .kpi-num.teal { color: var(--teal); }
+    .kpi-num.orange { color: var(--orange); }
+    .kpi-sub { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+
+    /* Section Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Fund Allocation Progress Bar */
+    .alloc-bar {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      margin: 10px 0 8px;
+    }
+    .alloc-donated { background: var(--orange); width: 53.5%; }
+    .alloc-left { background: var(--teal); width: 46.5%; }
+    .alloc-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th {
+      background: var(--teal-dark);
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      white-space: nowrap;
+      font-size: 0.76rem;
+      letter-spacing: 0.3px;
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr.clickable:hover td { background: var(--teal-light); cursor: pointer; }
+    tr.total-row td {
+      background: #e6f5f6 !important;
+      font-weight: 800;
+      color: var(--navy);
+      border-top: 2px solid var(--teal);
+      border-bottom: none;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .center { text-align: center; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill-paid { background: var(--green-bg); color: var(--green); }
+    .pill-id { background: var(--teal-light); color: var(--teal-dark); font-family: monospace; font-size: 0.75rem; }
+    .pill-don { background: var(--orange-bg); color: #c2410c; }
+
+    /* Month Selector Chips */
+    .month-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .month-pills::-webkit-scrollbar { display: none; }
+    .m-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s;
+    }
+    .m-pill.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+      box-shadow: 0 3px 10px rgba(0,122,130,0.3);
+    }
+
+    /* Search Input */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+      background: #fff;
+      transition: border 0.2s;
+    }
+    .search-box:focus { border-color: var(--teal); }
+
+    /* Donation Cards */
+    .don-card {
+      border: 1px solid #fed7aa;
+      background: #fffaf5;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .don-title { font-weight: 800; font-size: 0.92rem; color: var(--navy); }
+    .don-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .don-amt { font-size: 1.2rem; font-weight: 900; color: var(--orange); white-space: nowrap; }
+
+    /* Bottom Mobile Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 60;
+      box-shadow: 0 -4px 18px rgba(8, 32, 62, 0.08);
+    }
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .bnav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .bnav-btn.active { color: var(--teal); }
+    .bnav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 36px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--teal);
+    }
+
+    /* Member Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 32, 62, 0.58);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+      backdrop-filter: blur(3px);
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .m-chip {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .m-chip.paid {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+    .m-chip-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .m-chip-val { font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .m-chip.paid .m-chip-val { color: var(--teal-dark); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 10px 6px 6px;
+    }
+
+    @media print {
+      .bottom-nav, .desktop-nav, .header-actions, .install-banner, .search-box { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      .card, .kpi-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon-192.png" alt="AMK Logo" />
+        <div class="brand-text">
+          <h1>Aao Madad Karein (AMK)</h1>
+          <p>2026 Official Community Fund Ledger</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-icon btn-install" type="button">⬇ Install App</button>
+        <button class="btn-icon" type="button" onclick="window.print()">🖨 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <button class="dnav-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="dnav-btn" data-tab="monthly">📅 Monthly Ledger</button>
+    <button class="dnav-btn" data-tab="donations">🤝 Donations Log</button>
+    <button class="dnav-btn" data-tab="members">👥 Master Members</button>
+  </nav>
+
+  <main class="container">
+    <div id="installBanner" class="install-banner">
+      <p><strong>AMK App Install karein</strong><br/>Home screen par icon lagayein — bina browser bar ke chalega.</p>
+      <button id="installBannerBtn" type="button">Install</button>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero-card">
+        <span class="hero-badge">Verified 2026 Fund Status • Apr – Dec</span>
+        <div class="hero-label">Current Net Fund Balance</div>
+        <div class="hero-value" id="heroBalance">₹17,400</div>
+        <div class="hero-subgrid">
+          <div>
+            <div class="hero-mini-label">Total Collection</div>
+            <div class="hero-mini-val" id="heroCollection">₹37,400</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">Total Madad / Donations</div>
+            <div class="hero-mini-val" id="heroDonations">₹20,000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Avg / Month</div>
+          <div class="kpi-num teal" id="kpiAvg">₹4,156</div>
+          <div class="kpi-sub">9 months active</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Contributors</div>
+          <div class="kpi-num" id="kpiMembers">38</div>
+          <div class="kpi-sub">Unique members</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Total Entries</div>
+          <div class="kpi-num" id="kpiEntries">247</div>
+          <div class="kpi-sub">Verified payments</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Disbursements</div>
+          <div class="kpi-num orange">2</div>
+          <div class="kpi-sub">May &amp; Oct 2026</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Fund Utilization Summary (2026)</div>
+        <div class="card-sub">Total ₹37,400 collection ka ab tak ka hisab</div>
+        <div class="alloc-bar">
+          <div class="alloc-donated"></div>
+          <div class="alloc-left"></div>
+        </div>
+        <div class="alloc-legend">
+          <span><span class="dot" style="background:var(--orange)"></span>Madad Given: ₹20,000 (53.5%)</span>
+          <span><span class="dot" style="background:var(--teal)"></span>Balance Safe: ₹17,400 (46.5%)</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Monthly Collection (Apr–Dec 2026)</div>
+          <div class="card-sub">Har mahine kitna collection jama hua</div>
+          <div class="chart-wrap" id="chartCollection" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Fund Balance Left vs. Donations Given</div>
+          <div class="card-sub">Teal = Mahine ke end mein bacha balance | Orange = Us mahine di gayi madad</div>
+          <div class="chart-legend" style="margin-top:8px">
+            <span><span class="dot" style="background:#00897b"></span>Balance Left</span>
+            <span><span class="dot" style="background:#f57c00"></span>Donation Given</span>
+          </div>
+          <div class="chart-wrap" id="chartBalanceDon"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Monthly Financial Overview (2026)</div>
+            <div class="card-sub">Kisi bhi mahine par tap karke us mahine ki poori list dekhein</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th class="center">Members</th>
+                <th class="num">Collection</th>
+                <th class="num">Donation</th>
+                <th class="num">Closing Bal.</th>
+              </tr>
+            </thead>
+            <tbody id="overviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Aao Madad Karein (AMK) • Verified Official 2026 Ledger • Works Offline
+      </div>
+    </section>
+
+    <!-- VIEW 2: MONTHLY LEDGER -->
+    <section id="view-monthly" class="view">
+      <div class="month-pills" id="monthPills"></div>
+
+      <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="kpi-card">
+          <div class="kpi-title">Members</div>
+          <div class="kpi-num" id="mCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Collection</div>
+          <div class="kpi-num teal" id="mColl">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Closing Bal.</div>
+          <div class="kpi-num" id="mBal">₹0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="mHeading">AMK — December 2026</div>
+            <div class="card-sub" id="mSub">Verified monthly entries</div>
+          </div>
+        </div>
+        <input id="monthSearch" class="search-box" type="search" placeholder="🔍 Naam search karein..." />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Member Name</th>
+                <th class="num">Amount</th>
+                <th class="center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="monthTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DONATIONS LOG -->
+    <section id="view-donations" class="view">
+      <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="kpi-card">
+          <div class="kpi-title">Total Madad Given</div>
+          <div class="kpi-num orange">₹20,000</div>
+          <div class="kpi-sub">2 verified donations</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Remaining Fund</div>
+          <div class="kpi-num teal">₹17,400</div>
+          <div class="kpi-sub">Ready for next help</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Donation / Madad Log (2026)</div>
+        <div class="card-sub" style="margin-bottom:12px">AMK fund se ab tak di gayi sabhi madad ka record</div>
+        <div id="donationCards"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MASTER MEMBERS -->
+    <section id="view-members" class="view">
+      <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="kpi-card">
+          <div class="kpi-title">Total Members</div>
+          <div class="kpi-num">38</div>
+          <div class="kpi-sub">AMK-01 to AMK-38</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Grand Total</div>
+          <div class="kpi-num teal">₹37,400</div>
+          <div class="kpi-sub">Apr – Dec 2026</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Master Members Directory</div>
+            <div class="card-sub">Kisi bhi member par tap karke unka month-by-month record dekhein</div>
+          </div>
+        </div>
+        <input id="memberSearch" class="search-box" type="search" placeholder="🔍 Member naam ya ID (jaise AMK-01) search karein..." />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Member Name</th>
+                <th class="center">Months</th>
+                <th class="num">Total (2026)</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button class="bnav-btn active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="bnav-btn" data-tab="monthly">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Monthly</span>
+    </button>
+    <button class="bnav-btn" data-tab="donations">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Donations</span>
+    </button>
+    <button class="bnav-btn" data-tab="members">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Members</span>
+    </button>
+  </nav>
+
+  <!-- Member Breakdown Modal -->
+  <div id="memberModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span id="modalId" class="pill pill-id">AMK-01</span>
+          <h2 id="modalName" style="font-size:1.15rem;margin-top:6px;color:var(--navy)">Member Name</h2>
+          <p id="modalSummary" style="font-size:0.82rem;color:var(--muted);margin-top:2px"></p>
+        </div>
+        <button class="modal-close" type="button" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="month-grid" id="modalMonthGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"summary": [{"month": "April", "short": "Apr", "count": 17, "collection": 2600, "donation": 0, "net": 2600, "balance": 2600}, {"month": "May", "short": "May", "count": 23, "collection": 7400, "donation": 10000, "net": -2600, "balance": 0}, {"month": "June", "short": "Jun", "count": 26, "collection": 3300, "donation": 0, "net": 3300, "balance": 3300}, {"month": "July", "short": "Jul", "count": 27, "collection": 3300, "donation": 0, "net": 3300, "balance": 6600}, {"month": "August", "short": "Aug", "count": 29, "collection": 5400, "donation": 0, "net": 5400, "balance": 12000}, {"month": "September", "short": "Sep", "count": 31, "collection": 3700, "donation": 0, "net": 3700, "balance": 15700}, {"month": "October", "short": "Oct", "count": 32, "collection": 4300, "donation": 10000, "net": -5700, "balance": 10000}, {"month": "November", "short": "Nov", "count": 29, "collection": 3600, "donation": 0, "net": 3600, "balance": 13600}, {"month": "December", "short": "Dec", "count": 33, "collection": 3800, "donation": 0, "net": 3800, "balance": 17400}], "monthly": {"April": [{"s": 1, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 2, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 3, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 4, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 5, "n": "Md. Iqbal (Madarsa)", "a": 200, "st": "Paid"}, {"s": 6, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 7, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 8, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 9, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 10, "n": "Kullu Master", "a": 200, "st": "Paid"}, {"s": 11, "n": "Tinku Sekh", "a": 200, "st": "Paid"}, {"s": 12, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 13, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 14, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 15, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 16, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 17, "n": "Sohrab Q", "a": 100, "st": "Paid"}], "May": [{"s": 1, "n": "Sahabaj Ansari", "a": 2000, "st": "Paid"}, {"s": 2, "n": "Wasim Ansari", "a": 1000, "st": "Paid"}, {"s": 3, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 4, "n": "Firoz Sekh", "a": 500, "st": "Paid"}, {"s": 5, "n": "Md. Iqbal (Madarsa)", "a": 200, "st": "Paid"}, {"s": 6, "n": "Sekh Ali Hussain", "a": 400, "st": "Paid"}, {"s": 7, "n": "Sultan Kazi", "a": 500, "st": "Paid"}, {"s": 8, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 9, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 10, "n": "Kullu Master", "a": 200, "st": "Paid"}, {"s": 11, "n": "Tinku Sekh", "a": 200, "st": "Paid"}, {"s": 12, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 13, "n": "Sabbir Q", "a": 200, "st": "Paid"}, {"s": 14, "n": "Raja Mirza", "a": 200, "st": "Paid"}, {"s": 15, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 16, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 17, "n": "Sohrab Q", "a": 200, "st": "Paid"}, {"s": 18, "n": "Pintu Q", "a": 200, "st": "Paid"}, {"s": 19, "n": "Firoz Jamai", "a": 200, "st": "Paid"}, {"s": 20, "n": "Saidul (C.H.D)", "a": 200, "st": "Paid"}, {"s": 21, "n": "Samir Sekh", "a": 200, "st": "Paid"}, {"s": 22, "n": "Zakir Mirza", "a": 200, "st": "Paid"}, {"s": 23, "n": "Gufran Mirza", "a": 100, "st": "Paid"}], "June": [{"s": 1, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 2, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 3, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 4, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 5, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 6, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 7, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 8, "n": "Sultan Kazi", "a": 100, "st": "Paid"}, {"s": 9, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 10, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 11, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 12, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 13, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 14, "n": "Raja Mirza", "a": 200, "st": "Paid"}, {"s": 15, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 16, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 17, "n": "Chote Bhai", "a": 200, "st": "Paid"}, {"s": 18, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 19, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 20, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 21, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 22, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 23, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 24, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 25, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 26, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}], "July": [{"s": 1, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 2, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 3, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 4, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 5, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 6, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 7, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 8, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 9, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 10, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 11, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 12, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 13, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 14, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 15, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 16, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 17, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 18, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 19, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 20, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 21, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 22, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 23, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 24, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 25, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}, {"s": 26, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 27, "n": "Md. Aftab", "a": 100, "st": "Paid"}], "August": [{"s": 1, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 2, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 3, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}, {"s": 4, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 5, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 6, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 7, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 8, "n": "Alam Bhai", "a": 100, "st": "Paid"}, {"s": 9, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 10, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 11, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 12, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 13, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 14, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 15, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 16, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 17, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 18, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 19, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 20, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 21, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 22, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 23, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 24, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 25, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 26, "n": "Md", "a": 100, "st": "Paid"}, {"s": 27, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 28, "n": "MSJ Team", "a": 2000, "st": "Paid"}, {"s": 29, "n": "Firoz Sekh", "a": 200, "st": "Paid"}], "September": [{"s": 1, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 2, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 3, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}, {"s": 4, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 5, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 6, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 7, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 8, "n": "Alam Bhai", "a": 100, "st": "Paid"}, {"s": 9, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 10, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 11, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 12, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 13, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 14, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 15, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 16, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 17, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 18, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 19, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 20, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 21, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 22, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 23, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 24, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 25, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 26, "n": "Md", "a": 100, "st": "Paid"}, {"s": 27, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 28, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 29, "n": "Irfan Q", "a": 100, "st": "Paid"}, {"s": 30, "n": "Samim Bhai", "a": 100, "st": "Paid"}, {"s": 31, "n": "Mohsin Bhai", "a": 100, "st": "Paid"}], "October": [{"s": 1, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 2, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 3, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 4, "n": "Raja Mirza", "a": 200, "st": "Paid"}, {"s": 5, "n": "Pintu Q", "a": 200, "st": "Paid"}, {"s": 6, "n": "Sekh Ali Hussain", "a": 200, "st": "Paid"}, {"s": 7, "n": "Sohrab Q", "a": 200, "st": "Paid"}, {"s": 8, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 9, "n": "Alam Bhai", "a": 100, "st": "Paid"}, {"s": 10, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 11, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 12, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 13, "n": "Irfan Q", "a": 100, "st": "Paid"}, {"s": 14, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 15, "n": "Mohsin Bhai", "a": 100, "st": "Paid"}, {"s": 16, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 17, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 18, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 19, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}, {"s": 20, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 21, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 22, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 23, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 24, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 25, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 26, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 27, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 28, "n": "Md. Aftab", "a": 100, "st": "Paid"}, {"s": 29, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 30, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 31, "n": "Samim Bhai", "a": 100, "st": "Paid"}, {"s": 32, "n": "Raju (C.H.D)", "a": 200, "st": "Paid"}], "November": [{"s": 1, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 2, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 3, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 4, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 5, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 6, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 7, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 8, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 9, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 10, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 11, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 12, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 13, "n": "Asif Raja", "a": 100, "st": "Paid"}, {"s": 14, "n": "Samsuddin Sk", "a": 200, "st": "Paid"}, {"s": 15, "n": "Firoz Sekh", "a": 100, "st": "Paid"}, {"s": 16, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 17, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 18, "n": "Alam Bhai", "a": 100, "st": "Paid"}, {"s": 19, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 20, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 21, "n": "Mohsin Bhai", "a": 100, "st": "Paid"}, {"s": 22, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 23, "n": "Firoz Sekh", "a": 200, "st": "Paid"}, {"s": 24, "n": "Samir Sekh", "a": 100, "st": "Paid"}, {"s": 25, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 26, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 27, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 28, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 29, "n": "Samim Bhai", "a": 100, "st": "Paid"}], "December": [{"s": 1, "n": "Saidul (C.H.D)", "a": 100, "st": "Paid"}, {"s": 2, "n": "Sohrab Q", "a": 100, "st": "Paid"}, {"s": 3, "n": "Gufran Mirza", "a": 100, "st": "Paid"}, {"s": 4, "n": "Nashim Khan", "a": 100, "st": "Paid"}, {"s": 5, "n": "Chote Bhai", "a": 100, "st": "Paid"}, {"s": 6, "n": "Alam Bhai", "a": 100, "st": "Paid"}, {"s": 7, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 8, "n": "Zakir Mirza", "a": 100, "st": "Paid"}, {"s": 9, "n": "Raja Mirza", "a": 100, "st": "Paid"}, {"s": 10, "n": "Tajim Sekh", "a": 100, "st": "Paid"}, {"s": 11, "n": "Wasim Ansari", "a": 300, "st": "Paid"}, {"s": 12, "n": "Sahabaj Ansari", "a": 200, "st": "Paid"}, {"s": 13, "n": "Sultan Kazi", "a": 200, "st": "Paid"}, {"s": 14, "n": "Aman Sekh", "a": 100, "st": "Paid"}, {"s": 15, "n": "Pintu Q", "a": 100, "st": "Paid"}, {"s": 16, "n": "Jubed Sekh", "a": 100, "st": "Paid"}, {"s": 17, "n": "Sekh Ali Hussain", "a": 100, "st": "Paid"}, {"s": 18, "n": "Md. Iqbal (Madarsa)", "a": 100, "st": "Paid"}, {"s": 19, "n": "Samsuddin Sk", "a": 100, "st": "Paid"}, {"s": 20, "n": "Saidul Sekh (Haripur)", "a": 200, "st": "Paid"}, {"s": 21, "n": "Md", "a": 100, "st": "Paid"}, {"s": 22, "n": "Mohsin Bhai", "a": 100, "st": "Paid"}, {"s": 23, "n": "Mubarak Q", "a": 100, "st": "Paid"}, {"s": 24, "n": "Aman Q", "a": 100, "st": "Paid"}, {"s": 25, "n": "Firoz Jamai", "a": 100, "st": "Paid"}, {"s": 26, "n": "Amar Kazi", "a": 100, "st": "Paid"}, {"s": 27, "n": "Md. Kaif (Kenda)", "a": 100, "st": "Paid"}, {"s": 28, "n": "Tinku Sekh", "a": 100, "st": "Paid"}, {"s": 29, "n": "Sabbir Q", "a": 100, "st": "Paid"}, {"s": 30, "n": "Unknown Contributor", "a": 100, "st": "Paid"}, {"s": 31, "n": "Firoz Sekh", "a": 100, "st": "Paid"}, {"s": 32, "n": "Samim Bhai", "a": 100, "st": "Paid"}, {"s": 33, "n": "Samir Sekh", "a": 100, "st": "Paid"}]}, "members": [{"id": "AMK-01", "name": "Sahabaj Ansari", "months": 9, "total": 3600}, {"id": "AMK-02", "name": "Wasim Ansari", "months": 9, "total": 3400}, {"id": "AMK-03", "name": "Firoz Sekh", "months": 9, "total": 2100}, {"id": "AMK-04", "name": "Sultan Kazi", "months": 9, "total": 2000}, {"id": "AMK-05", "name": "MSJ Team", "months": 1, "total": 2000}, {"id": "AMK-06", "name": "Saidul Sekh (Haripur)", "months": 9, "total": 1800}, {"id": "AMK-07", "name": "Sekh Ali Hussain", "months": 9, "total": 1300}, {"id": "AMK-08", "name": "Raja Mirza", "months": 9, "total": 1200}, {"id": "AMK-09", "name": "Md. Iqbal (Madarsa)", "months": 9, "total": 1100}, {"id": "AMK-10", "name": "Sohrab Q", "months": 9, "total": 1100}, {"id": "AMK-11", "name": "Tinku Sekh", "months": 9, "total": 1100}, {"id": "AMK-12", "name": "Chote Bhai", "months": 9, "total": 1000}, {"id": "AMK-13", "name": "Sabbir Q", "months": 9, "total": 1000}, {"id": "AMK-14", "name": "Pintu Q", "months": 8, "total": 1000}, {"id": "AMK-15", "name": "Aman Q", "months": 9, "total": 900}, {"id": "AMK-16", "name": "Md. Kaif (Kenda)", "months": 9, "total": 900}, {"id": "AMK-17", "name": "Mubarak Q", "months": 9, "total": 900}, {"id": "AMK-18", "name": "Aman Sekh", "months": 8, "total": 900}, {"id": "AMK-19", "name": "Saidul (C.H.D)", "months": 8, "total": 900}, {"id": "AMK-20", "name": "Samir Sekh", "months": 8, "total": 900}, {"id": "AMK-21", "name": "Zakir Mirza", "months": 8, "total": 900}, {"id": "AMK-22", "name": "Gufran Mirza", "months": 8, "total": 800}, {"id": "AMK-23", "name": "Firoz Jamai", "months": 7, "total": 800}, {"id": "AMK-24", "name": "Samsuddin Sk", "months": 7, "total": 800}, {"id": "AMK-25", "name": "Amar Kazi", "months": 7, "total": 700}, {"id": "AMK-26", "name": "Jubed Sekh", "months": 7, "total": 700}, {"id": "AMK-27", "name": "Tajim Sekh", "months": 7, "total": 700}, {"id": "AMK-28", "name": "Alam Bhai", "months": 5, "total": 500}, {"id": "AMK-29", "name": "Mohsin Bhai", "months": 4, "total": 400}, {"id": "AMK-30", "name": "Samim Bhai", "months": 4, "total": 400}, {"id": "AMK-31", "name": "Kullu Master", "months": 2, "total": 400}, {"id": "AMK-32", "name": "Md", "months": 3, "total": 300}, {"id": "AMK-33", "name": "Irfan Q", "months": 2, "total": 200}, {"id": "AMK-34", "name": "Md. Aftab", "months": 2, "total": 200}, {"id": "AMK-35", "name": "Raju (C.H.D)", "months": 1, "total": 200}, {"id": "AMK-36", "name": "Asif Raja", "months": 1, "total": 100}, {"id": "AMK-37", "name": "Nashim Khan", "months": 1, "total": 100}, {"id": "AMK-38", "name": "Unknown Contributor", "months": 1, "total": 100}], "donations": [{"sno": 1, "date": "14 May 2026", "month": "May", "purpose": "Fund Donation / Aid Disbursed", "amount": 10000, "mode": "---", "remarks": "May 2026 Community Support"}, {"sno": 2, "date": "10 Oct 2026", "month": "October", "purpose": "Fund Donation / Aid Disbursed", "amount": 10000, "mode": "---", "remarks": "October 2026 Community Support"}], "totals": {"collection": 37400, "donations": 20000, "balance": 17400, "uniqueMembers": 38, "entries": 247, "avgMonthly": 4156}};
+    const INR = (n) => '₹' + Number(n).toLocaleString('en-IN');
+    let currentMonth = 'December';
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Render pure SVG Monthly Collection Chart (100% offline, crisp on mobile)
+    function renderCollectionChart() {
+      const s = DATA.summary;
+      const maxVal = Math.max(...s.map(x => x.collection)) * 1.18;
+      const W = 440, H = 220, padL = 12, padR = 12, padT = 28, padB = 34;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const step = chartW / s.length;
+      const barW = Math.min(30, step * 0.62);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:320px;display:block" xmlns="http://www.w3.org/2000/svg">`;
+      // Horizontal grid lines
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (chartH / 3) * i;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+      }
+      s.forEach((d, i) => {
+        const bh = (d.collection / maxVal) * chartH;
+        const x = padL + i * step + (step - barW) / 2;
+        const y = padT + chartH - bh;
+        svg += `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="#007a82"/>
+          <text x="${(x + barW/2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#08203e">${(d.collection/1000).toFixed(1)}k</text>
+          <text x="${(x + barW/2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${d.short}</text>
+        `;
+      });
+      svg += `</svg>`;
+      document.getElementById('chartCollection').innerHTML = svg;
+    }
+
+    // Render pure SVG Fund Balance Left vs Donations Given Chart (Clustered columns)
+    function renderBalanceDonationChart() {
+      const s = DATA.summary;
+      const maxVal = Math.max(...s.map(x => Math.max(x.balance, x.donation))) * 1.2;
+      const W = 460, H = 220, padL = 10, padR = 10, padT = 28, padB = 34;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const step = chartW / s.length;
+      const barW = Math.min(18, step * 0.36);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:340px;display:block" xmlns="http://www.w3.org/2000/svg">`;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (chartH / 3) * i;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+      }
+      s.forEach((d, i) => {
+        const cx = padL + i * step + step / 2;
+        const b1h = (d.balance / maxVal) * chartH;
+        const b2h = (d.donation / maxVal) * chartH;
+        const x1 = cx - barW - 1.5;
+        const x2 = cx + 1.5;
+        const y1 = padT + chartH - b1h;
+        const y2 = padT + chartH - b2h;
+
+        svg += `<rect x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(b1h, 2).toFixed(1)}" rx="4" fill="#00897b"/>`;
+        if (d.balance > 0) {
+          svg += `<text x="${(x1 + barW/2).toFixed(1)}" y="${(y1 - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#005b63">${(d.balance/1000).toFixed(1)}k</text>`;
+        } else {
+          svg += `<text x="${(x1 + barW/2).toFixed(1)}" y="${(padT + chartH - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#64748b">₹0</text>`;
+        }
+        if (d.donation > 0) {
+          svg += `<rect x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" width="${barW.toFixed(1)}" height="${b2h.toFixed(1)}" rx="4" fill="#f57c00"/>`;
+          svg += `<text x="${(x2 + barW/2).toFixed(1)}" y="${(y2 - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#c2410c">10k</text>`;
+        }
+        svg += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${d.short}</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById('chartBalanceDon').innerHTML = svg;
+    }
+
+    // Render Dashboard Overview Table
+    function renderOverview() {
+      const tbody = document.getElementById('overviewBody');
+      tbody.innerHTML = DATA.summary.map(m => `
+        <tr class="clickable" onclick="openMonth('${m.month}')">
+          <td><strong>${m.month}</strong></td>
+          <td class="center">${m.count}</td>
+          <td class="num" style="color:var(--teal-dark)">${INR(m.collection)}</td>
+          <td class="num" style="color:${m.donation > 0 ? 'var(--orange)' : 'var(--muted)'}">${m.donation > 0 ? INR(m.donation) : '—'}</td>
+          <td class="num">${INR(m.balance)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="total-row">
+          <td>TOTAL / NET</td>
+          <td class="center">${DATA.totals.entries}</td>
+          <td class="num">${INR(DATA.totals.collection)}</td>
+          <td class="num">${INR(DATA.totals.donations)}</td>
+          <td class="num">${INR(DATA.totals.balance)}</td>
+        </tr>
+      `;
+    }
+
+    // Monthly Ledger View
+    function openMonth(month) {
+      currentMonth = month;
+      renderMonthPills();
+      renderMonthTable();
+      switchTab('monthly');
+    }
+
+    function renderMonthPills() {
+      const wrap = document.getElementById('monthPills');
+      wrap.innerHTML = DATA.summary.map(m => `
+        <button class="m-pill ${m.month === currentMonth ? 'active' : ''}" onclick="selectMonth('${m.month}')">${m.month}</button>
+      `).join('');
+    }
+
+    function selectMonth(month) {
+      currentMonth = month;
+      document.getElementById('monthSearch').value = '';
+      renderMonthPills();
+      renderMonthTable();
+    }
+
+    function renderMonthTable() {
+      const q = (document.getElementById('monthSearch').value || '').trim().toLowerCase();
+      const rows = DATA.monthly[currentMonth] || [];
+      const sumObj = DATA.summary.find(x => x.month === currentMonth);
+      document.getElementById('mCount').textContent = sumObj.count;
+      document.getElementById('mColl').textContent = INR(sumObj.collection);
+      document.getElementById('mBal').textContent = INR(sumObj.balance);
+      document.getElementById('mHeading').textContent = `AMK — ${currentMonth} 2026`;
+      document.getElementById('mSub').textContent = sumObj.donation > 0
+        ? `Collection ${INR(sumObj.collection)} • Donation Disbursed ${INR(sumObj.donation)}`
+        : `${sumObj.count} verified entries • Closing Balance ${INR(sumObj.balance)}`;
+
+      const filtered = q ? rows.filter(r => r.n.toLowerCase().includes(q)) : rows;
+      const tbody = document.getElementById('monthTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="center" style="color:var(--muted);padding:18px">Koi member nahi mila</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="clickable" onclick="openMemberByName('${r.n.replace(/'/g, "\\'")}')">
+          <td>${r.s}</td>
+          <td><strong>${r.n}</strong></td>
+          <td class="num" style="color:var(--teal-dark)">${INR(r.a)}</td>
+          <td class="center"><span class="pill pill-paid">${r.st}</span></td>
+        </tr>
+      `).join('') + (q ? '' : `
+        <tr class="total-row">
+          <td colspan="2">${currentMonth} Total</td>
+          <td class="num">${INR(sumObj.collection)}</td>
+          <td class="center">${sumObj.count} Paid</td>
+        </tr>
+      `);
+    }
+
+    // Donations View
+    function renderDonations() {
+      document.getElementById('donationCards').innerHTML = DATA.donations.map(d => `
+        <div class="don-card">
+          <div>
+            <span class="pill pill-don">#${d.sno} • ${d.date}</span>
+            <div class="don-title" style="margin-top:6px">${d.purpose}</div>
+            <div class="don-meta">${d.month} 2026 • ${d.remarks}</div>
+          </div>
+          <div class="don-amt">${INR(d.amount)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Master Members View
+    function renderMembers() {
+      const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
+      const filtered = q
+        ? DATA.members.filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
+        : DATA.members;
+      const tbody = document.getElementById('membersTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="center" style="color:var(--muted);padding:18px">Koi member nahi mila</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(m => `
+        <tr class="clickable" onclick="openMemberByName('${m.name.replace(/'/g, "\\'")}')">
+          <td><span class="pill pill-id">${m.id}</span></td>
+          <td><strong>${m.name}</strong></td>
+          <td class="center">${m.months}</td>
+          <td class="num" style="color:var(--teal-dark)">${INR(m.total)}</td>
+        </tr>
+      `).join('') + (q ? '' : `
+        <tr class="total-row">
+          <td colspan="2">Grand Total (38 Members)</td>
+          <td class="center">245</td>
+          <td class="num">${INR(DATA.totals.collection)}</td>
+        </tr>
+      `);
+    }
+
+    // Member Detail Modal
+    function openMemberByName(name) {
+      const m = DATA.members.find(x => x.name === name);
+      if (!m) return;
+      document.getElementById('modalId').textContent = m.id;
+      document.getElementById('modalName').textContent = m.name;
+      document.getElementById('modalSummary').textContent = `${m.months} months contributed • Total ${INR(m.total)} in 2026`;
+
+      const grid = document.getElementById('modalMonthGrid');
+      grid.innerHTML = DATA.summary.map(s => {
+        const matches = (DATA.monthly[s.month] || []).filter(r => r.n === name);
+        const amt = matches.reduce((acc, r) => acc + r.a, 0);
+        return `
+          <div class="m-chip ${amt > 0 ? 'paid' : ''}">
+            <div class="m-chip-lbl">${s.short} 2026</div>
+            <div class="m-chip-val">${amt > 0 ? INR(amt) : '—'}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('memberModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('memberModal').classList.remove('open');
+    }
+    document.getElementById('memberModal').addEventListener('click', (e) => {
+      if (e.target.id === 'memberModal') closeModal();
+    });
+
+    document.getElementById('monthSearch').addEventListener('input', renderMonthTable);
+    document.getElementById('memberSearch').addEventListener('input', renderMembers);
+
+    // PWA Service Worker & Install Button
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.add('show');
+      document.getElementById('installBanner').classList.add('show');
+    });
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').classList.remove('show');
+      document.getElementById('installBanner').classList.remove('show');
+    }
+    document.getElementById('installBtn').addEventListener('click', triggerInstall);
+    document.getElementById('installBannerBtn').addEventListener('click', triggerInstall);
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBtn').classList.remove('show');
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    // Initial render
+    renderCollectionChart();
+    renderBalanceDonationChart();
+    renderOverview();
+    renderMonthPills();
+    renderMonthTable();
+    renderDonations();
+    renderMembers();
+  </script>
+</body>
+</html>
